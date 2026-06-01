@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clicker del Número 9</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e2f;
+            color: #ffffff;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: background-color 0.1s;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+            font-size: 2.5rem;
+            text-align: center;
+        }
+
+        p {
+            color: #a0a0b5;
+            margin-bottom: 20px;
+        }
+
+        #timer-display {
+            font-size: 2rem;
+            color: #ff5252;
+            font-weight: bold;
+            margin-bottom: 20px;
+            min-height: 40px;
+        }
+
+        #score-display {
+            font-size: 8rem;
+            font-weight: 900;
+            margin: 10px 0 40px 0;
+            color: #4CAF50;
+            transition: transform 0.05s ease-out;
+            text-shadow: 0px 0px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        /* Efecto de "latido" al pulsar la tecla */
+        #score-display.pop {
+            transform: scale(1.3);
+            color: #81c784;
+            text-shadow: 0px 0px 40px rgba(129, 199, 132, 0.9);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 600px;
+        }
+
+        button {
+            background-color: #3f51b5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #5c6bc0;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #custom-time-container {
+            margin-top: 15px;
+            display: none;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            border: 1px solid #5c6bc0;
+            background-color: #2a2a40;
+            color: white;
+            width: 80px;
+            text-align: center;
+        }
+
+        /* Animación de los +1 flotantes */
+        .floating-effect {
+            position: absolute;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ffeb3b;
+            pointer-events: none;
+            animation: floatUp 0.6s ease-out forwards;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Clicker del Número "9"</h1>
+    <p>Selecciona un tiempo y pulsa la tecla <strong>9</strong> lo más rápido que puedas.</p>
+
+    <div id="timer-display">Selecciona un tiempo</div>
+    <div id="score-display">0</div>
+
+    <div class="controls">
+        <button onclick="startGame(10)">10s</button>
+        <button onclick="startGame(15)">15s</button>
+        <button onclick="startGame(30)">30s</button>
+        <button onclick="startGame(60)">60s</button>
+        <button onclick="showCustomTime()">Personalizado</button>
+    </div>
+
+    <div id="custom-time-container">
+        <input type="number" id="custom-time-input" placeholder="Segs" min="1">
+        <button onclick="startCustomTime()">Iniciar</button>
+    </div>
+
+    <script>
+        let score = 0;
+        let timeLeft = 0;
+        let isPlaying = false;
+        let timerInterval = null;
+
+        const scoreDisplay = document.getElementById('score-display');
+        const timerDisplay = document.getElementById('timer-display');
+        const customTimeContainer = document.getElementById('custom-time-container');
+        const customTimeInput = document.getElementById('custom-time-input');
+
+        // Función para iniciar el juego con una cantidad de segundos específica
+        function startGame(seconds) {
+            // Reiniciamos variables
+            if (timerInterval) clearInterval(timerInterval);
+            score = 0;
+            timeLeft = seconds;
+            isPlaying = true;
+            customTimeContainer.style.display = 'none';
+            
+            updateDisplays();
+            timerDisplay.style.color = "#ffeb3b";
+
+            // Iniciar cuenta atrás
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateDisplays();
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // Mostrar el menú de tiempo personalizado
+        function showCustomTime() {
+            customTimeContainer.style.display = 'flex';
+        }
+
+        // Iniciar con tiempo personalizado
+        function startCustomTime() {
+            const customSeconds = parseInt(customTimeInput.value);
+            if (!isNaN(customSeconds) && customSeconds > 0) {
+                startGame(customSeconds);
+            } else {
+                alert("Por favor, introduce un número válido de segundos.");
+            }
+        }
+
+        // Actualizar los textos en pantalla
+        function updateDisplays() {
+            scoreDisplay.innerText = score;
+            if (isPlaying) {
+                timerDisplay.innerText = `Tiempo: ${timeLeft}s`;
+            }
+        }
+
+        // Terminar el juego
+        function endGame() {
+            clearInterval(timerInterval);
+            isPlaying = false;
+            timerDisplay.innerText = "¡TIEMPO TERMINADO!";
+            timerDisplay.style.color = "#ff5252";
+            
+            // Un pequeño retraso para que el usuario deje de pulsar antes de la alerta
+            setTimeout(() => {
+                alert(`¡Se acabó el tiempo!\nPulsaste el '9' un total de ${score} veces.\nTu media es de ${(score / (score === 0 ? 1 : score / (score / timeLeft)) || 0).toFixed(2)} pulsaciones por segundo (basado en el tiempo inicial).`);
+            }, 50);
+        }
+
+        // Escuchar las pulsaciones del teclado
+        document.addEventListener('keydown', (event) => {
+            // Comprobar si estamos jugando y si la tecla pulsada es el "9"
+            if (isPlaying && event.key === '9') {
+                score++;
+                updateDisplays();
+                triggerVisualEffects();
+            }
+        });
+
+        // Efectos visuales
+        function triggerVisualEffects() {
+            // 1. Efecto de "Pop" en el número principal
+            scoreDisplay.classList.add('pop');
+            
+            // Ligero destello de fondo
+            document.body.style.backgroundColor = '#2a2a40';
+            
+            setTimeout(() => {
+                scoreDisplay.classList.remove('pop');
+                document.body.style.backgroundColor = '#1e1e2f';
+            }, 100);
+
+            // 2. Crear un "+1" flotante en una posición aleatoria de la pantalla
+            const floatingText = document.createElement('div');
+            floatingText.innerText = "+1";
+            floatingText.classList.add('floating-effect');
+            
+            // Posición aleatoria dentro del área visible
+            const randomX = Math.floor(Math.random() * 80) + 10; // Entre 10vw y 90vw
+            const randomY = Math.floor(Math.random() * 80) + 10; // Entre 10vh y 90vh
+            
+            floatingText.style.left = `${randomX}vw`;
+            floatingText.style.top = `${randomY}vh`;
+            
+            document.body.appendChild(floatingText);
+
+            // Eliminar el elemento del DOM una vez termine la animación (600ms)
+            setTimeout(() => {
+                floatingText.remove();
+            }, 600);
+        }
+    </script>
+</body>
+</html>
